@@ -11,7 +11,7 @@ from langchain_google_genai import (
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
-GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY")
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
 if not GOOGLE_API_KEY:
     raise RuntimeError("Defina a variável de ambiente GOOGLE_API_KEY.")
 
@@ -20,12 +20,15 @@ if not pdf_path.is_file():
     raise FileNotFoundError(f"PDF das regras não encontrado: {pdf_path}")
 
 documentos = PyPDFLoader(str(pdf_path)).load()
-divisor = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=150)
+divisor = RecursiveCharacterTextSplitter(chunk_size=2000, chunk_overlap=200)
 trechos = divisor.split_documents(documentos)
 if not trechos:
     raise ValueError(f"Nenhum texto foi extraído do PDF: {pdf_path}")
 
-embeddings = GoogleGenerativeAIEmbeddings(model="gemini-embedding-2-preview")
+embeddings = GoogleGenerativeAIEmbeddings(
+    model="gemini-embedding-2-preview",
+    api_key=GOOGLE_API_KEY,
+)
 vectorstore = Chroma.from_documents(documents=trechos, embedding=embeddings)
 
 retriever = vectorstore.as_retriever(
@@ -33,7 +36,11 @@ retriever = vectorstore.as_retriever(
     search_kwargs={"k": 3},
 )
 
-llm = ChatGoogleGenerativeAI(model="gemini-4-hydrogen", temperature=0)
+llm = ChatGoogleGenerativeAI(
+    model="gemini-4-hydrogen",
+    temperature=0,
+    api_key=GOOGLE_API_KEY,
+)
 
 qa_chain = RetrievalQA.from_chain_type(
     llm=llm,
