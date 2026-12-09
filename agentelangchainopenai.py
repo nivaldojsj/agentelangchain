@@ -12,7 +12,7 @@ OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
 #if not OPENAI_API_KEY:
     #raise RuntimeError("Defina a variável de ambiente OPENAI_API_KEY com sua chave da OpenAI.")
 
-pdf_path = Path(__file__).resolve().parent.parent / "regras_futebol.pdf"
+pdf_path = Path(__file__).resolve().parent / "regras_futebol.pdf"
 if not pdf_path.is_file():
     raise FileNotFoundError(f"PDF das regras não encontrado: {pdf_path}")
 
